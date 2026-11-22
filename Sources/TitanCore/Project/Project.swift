@@ -44,7 +44,7 @@ public struct Project: Sendable, Equatable {
     }
 
     /// True when this project uses Titan: committed Titan config (devcontainer.json, titan.lock)
-    /// or local Titan state (you ran `titan up`/a command here). The same rule as the shell hook,
+    /// or local Titan state (you ran `titan start`/a command here). The same rule as the shell hook,
     /// so plain repos (only package.json) are never taken over silently.
     public var isOptedIn: Bool {
         let fm = FileManager.default

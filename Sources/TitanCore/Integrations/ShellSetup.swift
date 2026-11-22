@@ -36,7 +36,7 @@ public enum ShellSetup {
 
     public enum AutoResult: Equatable { case added(URL), alreadyThere, skipped }
 
-    /// Adds the hook behind the scenes (from `titan create/up`) when it's missing, unless the
+    /// Adds the hook behind the scenes (from `titan create/start`) when it's missing, unless the
     /// user declined it, opted out (TITAN_NO_SHELL_HOOK), or uses an unsupported shell.
     public static func ensureInstalled(shell: String, home: URL, titan: String, paths: TitanPaths = .standard,
                                        environment: [String: String] = ProcessInfo.processInfo.environment) -> AutoResult {

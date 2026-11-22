@@ -63,7 +63,7 @@ root@titan-shop-…:/workspaces/shop# titan share 7000      # a public link (run
 root@titan-shop-…:/workspaces/shop# titan status          # also: ps, stats, lock, share --list / --stop
 ```
 
-Commands that change things on your Mac (`down`, `rebuild`, `gc`…) only run on the Mac, so a
+Commands that change things on your Mac (`stop`, `create`, `gc`…) only run on the Mac, so a
 script inside the VM can't stop VMs or delete data.
 
 Files you create in the project folder still belong to **you** on the Mac. And `code file`
@@ -87,17 +87,17 @@ If two projects have the same name (say, two clones), Titan lists them; use the 
 or the folder.
 
 **Prefer your own user** (`manoj@shop:/workspaces/shop$`, with `sudo`)? Add
-`"customizations": {"titan": {"user": "me"}}` to `devcontainer.json` and run `titan up --rebuild`.
+`"customizations": {"titan": {"user": "me"}}` to `devcontainer.json` and run `titan start --rebuild`.
 See [The user in the VM](../configuration.md#the-user-in-the-vm).
 
 ## Start, stop, rebuild
 
 | You want to… | Command | What happens |
 |---|---|---|
-| Start the VM | `titan up` | Creates it if needed, or starts it. Usually you don't need this, because any command starts it. |
-| Stop it (free memory) | `titan down` | Stops the VM (and its services). Next command restarts it in about a second. Titan also does this by itself after 2 hours unused (see below). |
-| Delete it | `titan down --rm` | Removes the VM. Your code and database data are kept. |
-| Apply config changes | `titan up --rebuild` | Recreates the VM from the current `devcontainer.json`. |
+| Start the VM | `titan start` | Creates it if needed, or starts it. Usually you don't need this, because any command starts it. |
+| Stop it (free memory) | `titan stop` | Stops the VM (and its services). Next command restarts it in about a second. Titan also does this by itself after 2 hours unused (see below). |
+| Delete it | `titan stop --rm` | Removes the VM. Your code and database data are kept. |
+| Apply config changes | `titan start --rebuild` | Recreates the VM from the current `devcontainer.json`. |
 
 **Unused VMs stop by themselves.** After 2 hours with no use, Titan stops the project's
 VMs to free their memory. The next command starts them again ("it was stopped while
@@ -109,11 +109,11 @@ unused"). It counts as **in use** while any of these is true:
 Change the time with `"idleStop": "30m"` in `devcontainer.json`, or turn it off with
 `"idleStop": false`. `TITAN_IDLE_STOP=4h` (or `off`) sets it for all projects.
 
-**When do I need `titan up --rebuild`?** After you change `devcontainer.json` (a new image,
+**When do I need `titan start --rebuild`?** After you change `devcontainer.json` (a new image,
 ports or setup command). Titan notices and tells you:
 
 ```console
-! Environment config changed since this VM was created. Run `titan up --rebuild` to apply it.
+! Environment config changed since this VM was created. Run `titan start --rebuild` to apply it.
 ```
 
 ## See what's going on
@@ -158,7 +158,7 @@ TITAN_DISABLE=1 node -v
 
 ```text
 titan create [node|python|…]     set up this folder and its VM
-titan up / down                  start · stop the VM (up --rebuild recreates it)
+titan start / stop               start · stop the VM (start --rebuild recreates it)
 titan run -- <cmd>               run one command in the VM
 titan shell                      open a shell in the VM
 titan add postgres               add a database

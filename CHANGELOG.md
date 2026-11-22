@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- `titan up` is now `titan start` (`--rebuild` recreates the VM) and `titan down` is now
+  `titan stop` (`--rm`, `--volumes`). The old names are removed.
+
 ## [0.5.0] - 2026-11-22
 
 ### Changed — fewer, simpler commands

@@ -30,7 +30,7 @@ Edit `devcontainer.json`:
 "forwardPorts": [5173, 6006]      // e.g. your app + Storybook
 ```
 
-Then run `titan up --rebuild`.
+Then run `titan start --rebuild`.
 
 ## When a port is already taken
 
@@ -91,7 +91,7 @@ in the VM? `titan share 7000`. No config edits and no rebuild:
 | share two ports | `titan share 5173 8000` (one link each) |
 | see running links | `titan share --list` (also shown in `titan status`) |
 | see who is visiting | `titan share --log` |
-| close links | `titan share --stop` (`titan down` closes them too) |
+| close links | `titan share --stop` (`titan stop` closes them too) |
 
 ```console
 $ titan share -b --protect --ttl 2h
@@ -121,7 +121,7 @@ $ titan share --domain dev.example.com
 
 - Titan **remembers** the address for this project, so later `titan share` reuses it.
   `titan share --forget` goes back to quick links.
-- `--always` brings it up whenever the project's VM starts (`titan up`).
+- `--always` brings it up whenever the project's VM starts (`titan start`).
 - It combines with `--protect`, `--background` and `--ttl`.
 - Titan **never replaces an existing DNS record**. If `dev.example.com` already points
   somewhere, it says so, and you pick another name.

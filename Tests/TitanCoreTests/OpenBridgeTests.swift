@@ -123,7 +123,7 @@ import Testing
         #expect(b.titanAction(["status"], titan: "/t") == .run(["/t", "-C", root, "status"]))
         #expect(b.titanAction(["share", "7000"], titan: "/t") == .run(["/t", "-C", root, "share", "7000", "--background"]))
         #expect(b.titanAction(["share", "--stop"], titan: "/t") == .run(["/t", "-C", root, "share", "--stop"]))
-        for bad in [["down", "--volumes"], ["gc", "--yes"], ["rebuild"], ["shell"], ["share", "--log"], ["stats", "--watch"], ["lock", "--update"], []] {
+        for bad in [["stop", "--volumes"], ["gc", "--yes"], ["create"], ["start"], ["shell"], ["share", "--log"], ["logs", "-f"], []] {
             guard case .refuse = b.titanAction(bad, titan: "/t") else { Issue.record("should refuse \(bad)"); continue }
         }
     }

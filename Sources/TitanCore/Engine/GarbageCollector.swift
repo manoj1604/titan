@@ -97,7 +97,7 @@ public struct GarbageCollector {
 
     struct Need { var project: Project; var digests: Set<String>; var refs: Set<String> }
 
-    /// What each registered project would use for its next `titan up`.
+    /// What each registered project would use for its next `titan start`.
     func neededReferences(_ registry: Registry) -> [Need] {
         registry.liveProjects.map { project in
             var need = Need(project: project, digests: [], refs: [])

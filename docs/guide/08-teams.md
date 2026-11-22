@@ -43,14 +43,14 @@ Dev Containers or GitHub Codespaces, because it's the standard format.
 Say you need Redis now:
 
 1. Add it to `devcontainer.json` (or run `titan add redis` and paste the lines).
-2. Run `titan up` and check that it works.
+2. Run `titan start` and check that it works.
 3. Commit `devcontainer.json` and `titan.lock`.
 
-When teammates pull the change, they run **`titan up`** (or `titan up --rebuild`) once:
+When teammates pull the change, they run **`titan start`** (or `titan start --rebuild`) once:
 
-- `titan up` starts new services and, if the VM is stopped, recreates it with the new config.
-- If their VM is still running, `titan up` and `titan status` say
-  "config changed… run `titan up --rebuild`". Rebuilding keeps their code and database data.
+- `titan start` starts new services and, if the VM is stopped, recreates it with the new config.
+- If their VM is still running, `titan start` and `titan status` say
+  "config changed… run `titan start --rebuild`". Rebuilding keeps their code and database data.
 
 Until then, their running VM keeps working with the old setup, so nothing breaks mid-task.
 
@@ -61,13 +61,13 @@ builds of your tags (security fixes, patch releases):
 
 ```bash
 rm titan.lock
-titan up --rebuild        # pins the newest builds again and recreates the VM
+titan start --rebuild        # pins the newest builds again and recreates the VM
 ```
 
 Then run your tests and commit `titan.lock`.
 
 **To change a major version** (for example Node 22 → 24): change the version in
-`devcontainer.json`, then `titan up --rebuild`.
+`devcontainer.json`, then `titan start --rebuild`.
 
 See what's currently pinned: open `titan.lock` (or look at the `lock` line in
 `titan status`).

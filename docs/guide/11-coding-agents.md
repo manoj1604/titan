@@ -16,7 +16,7 @@ command.
 ### Claude Code: everything it does happens in the VM
 
 For **Claude Code**, Titan goes further (it sets this up by itself the first time you use
-`titan up`, `new` or `init` on a Mac with Claude Code):
+`titan start`, `new` or `init` on a Mac with Claude Code):
 
 - **Every command** Claude runs goes to the VM, not just `npm` and friends: `ls`, `rm`,
   scripts, `curl … | sh`. Mac paths of the project are translated to the VM's.
@@ -43,11 +43,11 @@ Codex, Cursor and most agents), and links it from `CLAUDE.md` for Claude Code:
 
 - commands run in the VM; `titan run -- <command>` always does
 - the app's ports, and how to reach services (`postgres` by name, `$DATABASE_URL`)
-- don't install runtimes on the Mac; don't delete data (`titan down --volumes`, `titan gc`)
+- don't install runtimes on the Mac; don't delete data (`titan stop --volumes`, `titan gc`)
 
 `titan create` adds it (for a folder with existing code it asks first). To remove it,
 delete Titan's section (or the files). Only Titan's fenced
-section is touched, `titan up` keeps it up to date, and you should commit both files so
+section is touched, `titan start` keeps it up to date, and you should commit both files so
 teammates' agents get them.
 
 Agents and scripts can read the project's state as JSON: `titan status --json`,

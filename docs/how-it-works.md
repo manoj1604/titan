@@ -31,7 +31,7 @@ Titan drives Apple's `container` CLI. Each project gets a VM named
 packages while unrelated apps in a monorepo get their own VMs.
 
 **Drift detection:** the resolved environment is hashed. When the config changes, a stopped
-VM is recreated on the next `up`, and a running one gets a warning.
+VM is recreated on the next `titan start`, and a running one gets a warning.
 
 ## The user in the VM
 
@@ -89,10 +89,10 @@ If a port is busy on the Mac, Titan publishes the next free one and says so
 
 Each service (`postgres`, `redis`, or any image) runs in its own VM, started **before** the app,
 so `postCreateCommand` can run migrations. Its data lives on a named volume that survives
-`titan up --rebuild`.
+`titan start --rebuild`.
 
 Apple's container network has **no DNS between VMs**, and a VM gets a **new IP on every
-start**. So on every `titan up`, Titan rewrites the marked lines of the app VM's `/etc/hosts`
+start**. So on every `titan start`, Titan rewrites the marked lines of the app VM's `/etc/hosts`
 with the current IPs, and the app reaches `postgres` by name. Readiness is checked inside the
 service VM by reading `/proc/net/tcp`, which needs no tools in the image.
 
@@ -133,7 +133,7 @@ so lock-based caches stay inside each VM: cargo, gradle, maven, uv and the Go bu
 
 ## Garbage collection
 
-`titan up` records each project in `~/Library/Application Support/titan/projects.json`.
+`titan start` records each project in `~/Library/Application Support/titan/projects.json`.
 `titan gc` keeps images used by any VM or pinned by a known project. It removes the rest of
 the images Titan created, plus toolchain volumes no project pins, and it asks first.
 

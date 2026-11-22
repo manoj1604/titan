@@ -63,7 +63,7 @@ import Testing
 
     @Test func plansWhatToKeepAndRemove() throws {
         let paths = tempPaths()
-        // A project that was `titan up`'d and pinned python 3.12 by digest.
+        // A project that was `titan start`'d and pinned python 3.12 by digest.
         let t = try TempProject(["requirements.txt": "", ".python-version": "3.12\n"])
         try Lockfile(image: "python:3.12-bookworm", digest: "sha256:py312").save(t.project)
         var registry = Registry()

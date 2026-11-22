@@ -26,8 +26,8 @@ START SUBCOMMANDS:
   create                  Set up this folder as a Titan project and start its VM.
 
 WORK IN A PROJECT SUBCOMMANDS:
-  up                      Create or start this project's VM.
-  down                    Stop the project's VM and its services (--rm deletes them; data is kept).
+  start                   Start this project's VM (creating it if needed).
+  stop                    Stop the project's VM and its services (--rm deletes them; data is kept).
   run                     Run a command inside the project's VM (starting it if needed).
   shell                   Open an interactive shell inside the project's VM.
 
@@ -76,12 +76,12 @@ OPTIONS:
 
 ```
 
-## titan up
+## titan start
 
 ```text
-OVERVIEW: Create or start this project's VM.
+OVERVIEW: Start this project's VM (creating it if needed).
 
-USAGE: titan up [--directory <directory>] [--verbose] [--dry-run] [--rebuild]
+USAGE: titan start [--directory <directory>] [--verbose] [--dry-run] [--rebuild]
 
 OPTIONS:
   -C, --directory <directory>
@@ -94,12 +94,12 @@ OPTIONS:
 
 ```
 
-## titan down
+## titan stop
 
 ```text
 OVERVIEW: Stop the project's VM and its services (--rm deletes them; data is kept).
 
-USAGE: titan down [--directory <directory>] [--verbose] [--dry-run] [--rm] [--volumes]
+USAGE: titan stop [--directory <directory>] [--verbose] [--dry-run] [--rm] [--volumes]
 
 OPTIONS:
   -C, --directory <directory>
@@ -174,8 +174,8 @@ OPTIONS:
 OVERVIEW: Add services (postgres, redis, or any image) to this project.
 
 Each service runs in its own VM, reachable from the app by its name (e.g. `postgres`), with its
-data on a volume that survives `titan up --rebuild`. Presets set DATABASE_URL / REDIS_URL for the
-app.
+data on a volume that survives `titan start --rebuild`. Presets set DATABASE_URL / REDIS_URL for
+the app.
 
 Examples:
   titan add postgres redis
@@ -316,7 +316,7 @@ OPTIONS:
 ```text
 OVERVIEW: Delete images that no Titan project or VM needs any more.
 
-Keeps images used by any VM and images pinned or used by projects you've run `titan up` in. By
+Keeps images used by any VM and images pinned or used by projects you've run `titan start` in. By
 default only images Titan pulled or built are removed; --all also removes other unused images.
 Unused shared toolchains are removed too. Asks before deleting.
 

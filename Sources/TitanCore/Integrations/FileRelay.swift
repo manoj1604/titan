@@ -9,7 +9,7 @@ import Foundation
 ///
 /// Loop-proof: a touch from the VM shows up on the Mac as another event, but its content is
 /// unchanged, so it's skipped (content hash per path). Directory and metadata-only events are
-/// ignored. Runs in the background (`titan up` starts it; it exits when the VM stops).
+/// ignored. Runs in the background (`titan start` starts it; it exits when the VM stops).
 public enum FileRelay {
     /// Folders that are written inside the VM (installs, caches, builds) or are Titan's own.
     public static let ignoredComponents: Set<String> = [

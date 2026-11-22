@@ -115,7 +115,7 @@ public struct TunnelStore: Sendable {
 public struct DomainChoices: Codable, Equatable, Sendable {
     public struct Choice: Codable, Equatable, Sendable {
         public var domain: String
-        /// Bring the tunnel up whenever the project's VM is up (`titan up`).
+        /// Bring the tunnel up whenever the project's VM is up (`titan start`).
         public var always: Bool
         /// Keep the password across restarts (only stored when the user asked for one).
         public var password: String?

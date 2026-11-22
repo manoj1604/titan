@@ -68,7 +68,7 @@ GUI apps: no, the VMs are for command-line tools and servers. Docker-in-VM: not 
 `brew upgrade titan`. Your projects and VMs keep working.
 
 ### How do I reset a project completely?
-`titan down --volumes` (removes the VM and database data), then `titan up`.
+`titan stop --volumes` (removes the VM and database data), then `titan start`.
 
 ### Is it free?
 Yes. Titan is open source under the Apache 2.0 license.

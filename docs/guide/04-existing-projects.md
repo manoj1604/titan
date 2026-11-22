@@ -70,7 +70,7 @@ Now `python`, `pip` and friends run in the VM whenever you're in this folder.
 ### Share the setup with your team
 
 Look at `.devcontainer/devcontainer.json`. You can adjust it (ports, version, setup
-command; then `titan up --rebuild`). Then commit it with `titan.lock`:
+command; then `titan start --rebuild`). Then commit it with `titan.lock`:
 
 ```bash
 git add .devcontainer/devcontainer.json titan.lock
@@ -95,9 +95,9 @@ Run `titan status` in any folder to see which project and VM it belongs to.
 ## If something goes wrong
 
 - **The setup command failed** (for example `npm install`): fix the cause, then run
-  `titan up` again. It picks up where it stopped.
+  `titan start` again. It picks up where it stopped.
 - **Wrong version detected:** add `.nvmrc` / `.python-version`, or edit
-  `"image"` in the file. Then run `titan up --rebuild`.
+  `"image"` in the file. Then run `titan start --rebuild`.
 - **"… isn't a project Titan recognizes":** the folder has no project files. Run
   `titan create node` (or `python`, `go`…) to set it up for a language.
 

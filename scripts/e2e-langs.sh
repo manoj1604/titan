@@ -37,7 +37,7 @@ for spec in "${PROJECTS[@]}"; do
   t() { "$TITAN" -C "$dir" "$@"; }
   echo "== $name ($(t status | sed -n 's/^config *//p'))"
 
-  check "up (detect + pull + install)"  t up
+  check "start (detect + pull + install)"  t start
   check "tests pass in VM: $test_cmd"   t run -- sh -c "$test_cmd"
   check "runs on Linux"                 bash -c "'$TITAN' -C '$dir' run -- uname -s | grep -qx Linux"
   if [ -n "$port" ]; then
@@ -52,7 +52,7 @@ for spec in "${PROJECTS[@]}"; do
   else
     check "runs: $run_cmd" bash -c "'$TITAN' -C '$dir' run -- sh -c '$run_cmd' | tee /dev/stderr | grep -q '$expect'"
   fi
-  [ "${KEEP:-0}" = 1 ] || check "down --rm" t down --rm
+  [ "${KEEP:-0}" = 1 ] || check "stop --rm" t stop --rm
 done
 
 echo; [ $fail -eq 0 ] && green "All $pass checks passed" || red "$fail failed, $pass passed"

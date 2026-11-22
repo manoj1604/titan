@@ -33,10 +33,10 @@ blog        ~/code/blog          running  210 MB / 8.0 GB  localhost:3000
 2 running · 850 MB memory in use
 ```
 
-**Free memory:** stop projects you're not using with `titan down` (in that project, or
+**Free memory:** stop projects you're not using with `titan stop` (in that project, or
 `titan -C ~/code/blog down`). They restart in about a second when you need them.
 
-**Change a project's memory limit** in `devcontainer.json`, then `titan up --rebuild`:
+**Change a project's memory limit** in `devcontainer.json`, then `titan start --rebuild`:
 
 ```jsonc
 "customizations": { "titan": { "memory": "4G", "cpus": 2 } }
@@ -67,7 +67,7 @@ Delete them? [y/N]
 - It only removes things **Titan** created. `--all` also removes other unused images.
 - Anything deleted is downloaded again automatically if a project needs it later.
 
-> Titan knows about projects you've run `titan up` in. An old project you haven't opened
+> Titan knows about projects you've run `titan start` in. An old project you haven't opened
 > since installing Titan just re-downloads its image next time. Nothing breaks.
 
 ### The package cache: `titan gc --cache`
@@ -78,11 +78,11 @@ npm, pip and Go module downloads are shared by all VMs, in `~/Library/Caches/tit
 ### Remove a project's VM
 
 ```bash
-titan down --rm          # remove the VM, keep database data
-titan down --volumes     # remove the VM and its database data
+titan stop --rm          # remove the VM, keep database data
+titan stop --volumes     # remove the VM and its database data
 ```
 
-Deleting the project folder doesn't remove its VM. Run `titan down --rm` first, or find
+Deleting the project folder doesn't remove its VM. Run `titan stop --rm` first, or find
 leftovers later: `titan status --all` marks them with `?`, and `container delete <name>` removes them.
 
 ## A quick health routine
@@ -90,7 +90,7 @@ leftovers later: `titan status --all` marks them with `?`, and `container delete
 Once in a while:
 
 ```bash
-titan status --all  # anything running that you don't need? → titan down
+titan status --all  # anything running that you don't need? → titan stop
 titan gc            # old images/toolchains? → delete
 ```
 

@@ -142,7 +142,7 @@ public struct Engine: Sendable {
             try runLifecycle(env.postStart, phase: "postStart", env: env)
         case .running:
             if drifted {
-                console.warn("Environment config changed since this VM was created. Run `titan up --rebuild` to apply it.")
+                console.warn("Environment config changed since this VM was created. Run `titan start --rebuild` to apply it.")
             }
             startForwarder(state.ports)  // idempotent: a running forwarder keeps its ports
             try writeServiceHosts(env)
@@ -260,7 +260,7 @@ public struct Engine: Sendable {
     public func shareTarget(guestPort: Int, env: ResolvedEnvironment) throws -> (host: String?, port: Int) {
         if let m = publishedPorts(env).first(where: { $0.guest == guestPort }) { return (nil, m.host) }
         guard let ip = runtime.ipAddress(of: name) else {
-            throw TitanError.message("Couldn't find \(project.name)'s VM address; is it running? (`titan up`)")
+            throw TitanError.message("Couldn't find \(project.name)'s VM address; is it running? (`titan start`)")
         }
         let binding = binding(guestPort: guestPort)
         if binding == .anyAddress { return (ip, guestPort) }
@@ -269,7 +269,7 @@ public struct Engine: Sendable {
             if binding == .notListening { return (ip, guestPort) }   // fine once the app binds 0.0.0.0
             throw TitanError.message("Port \(guestPort) listens only on 127.0.0.1 inside the VM, and this VM has no Titan forwarder "
                                      + "(it forwards no ports). Start the app on 0.0.0.0 (e.g. --host 0.0.0.0), or add the port to "
-                                     + "forwardPorts and run `titan up --rebuild`.")
+                                     + "forwardPorts and run `titan start --rebuild`.")
         }
         let listen = Forwarder.onDemandPort(for: guestPort)
         _ = try? runtime.exec(ExecSpec(name: name, command: [Forwarder.guestBinary, "\(listen):\(guestPort)"], workdir: nil,
@@ -390,11 +390,11 @@ public struct Engine: Sendable {
             return env
         }
         // Creating a VM as a side effect of `titan run`/a shim needs a real project; an explicit
-        // `titan up` can still make a plain VM anywhere.
+        // `titan start` can still make a plain VM anywhere.
         if ProjectState.load(project)?.configHash == nil, !project.isRecognized {
             throw TitanError.message("\(project.root.path) isn't a project Titan recognizes (no devcontainer.json, titan.lock "
                                      + "or package.json/pyproject.toml/go.mod…).\n  Start one with `titan create`, "
-                                     + "or run `titan up` here to create a plain Debian VM anyway.")
+                                     + "or run `titan start` here to create a plain Debian VM anyway.")
         }
         let wasIdle = IdleStop.takeStopNote(project)
         guard let announce else {
@@ -575,7 +575,7 @@ public struct Engine: Sendable {
     public func stats(interval: TimeInterval = 1) throws -> StatsReport {
         guard runtime.isInstalled() else { throw TitanError.runtimeMissing }
         guard runtime.status(of: name) == .running else {
-            throw TitanError.message("VM \(name) is not running. Start it with `titan up`.")
+            throw TitanError.message("VM \(name) is not running. Start it with `titan start`.")
         }
         guard let first = runtime.stats(of: name) else {
             throw TitanError.message("\(runtime.displayName) did not report stats for \(name).")

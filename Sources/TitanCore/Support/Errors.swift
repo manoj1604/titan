@@ -21,7 +21,7 @@ public enum TitanError: Error, Equatable, CustomStringConvertible {
         case .commandFailed(let cmd, let code):
             return "`\(cmd)` failed (exit \(code))."
         case .lifecycleFailed(let phase, let code):
-            return "\(phase) command failed (exit \(code)). Fix it, then run `titan up` again."
+            return "\(phase) command failed (exit \(code)). Fix it, then run `titan start` again."
         case .invalidConfig(let path, let reason):
             return "Invalid config \(path): \(reason)"
         case .unsupported(let what):
@@ -33,7 +33,7 @@ public enum TitanError: Error, Equatable, CustomStringConvertible {
         case .portsInUse(let ports):
             let list = ports.map(String.init).joined(separator: ", ")
             return "Port\(ports.count > 1 ? "s" : "") \(list) already in use on this Mac (another project's VM or an app).\n"
-                + "  Stop it (`titan down` in that project), change forwardPorts, or drop strictPorts in devcontainer.json."
+                + "  Stop it (`titan stop` in that project), change forwardPorts, or drop strictPorts in devcontainer.json."
         case .message(let text):
             return text
         }

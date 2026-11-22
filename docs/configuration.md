@@ -71,7 +71,7 @@ as that user; `--root` runs one as root.
   `postCreateCommand`.
 - `sudo` is installed in the background after the VM is created (about 15 s on Debian
   images). `titan shell --root` works meanwhile.
-- Changing `user` takes effect on `titan up --rebuild`. Until then, the VM keeps running as
+- Changing `user` takes effect on `titan start --rebuild`. Until then, the VM keeps running as
   before, and `titan status` says so.
 
 ### Services
@@ -103,12 +103,12 @@ The service name is also its **hostname**: the app connects to `postgres:5432`.
 | `redis` | `redis:7-bookworm` | `REDIS_URL=redis://redis:6379` |
 
 `DATABASE_URL` follows overrides: setting `POSTGRES_PASSWORD` in `env` changes the URL too.
-Your own `containerEnv`/`remoteEnv` always wins. Service data survives `titan up --rebuild` and
-`titan down --rm`. Only `titan down --volumes` deletes it.
+Your own `containerEnv`/`remoteEnv` always wins. Service data survives `titan start --rebuild` and
+`titan stop --rm`. Only `titan stop --volumes` deletes it.
 
 ## `titan.lock`
 
-Written on the first `titan up` and meant to be **committed**:
+Written on the first `titan start` and meant to be **committed**:
 
 ```json
 {
@@ -121,7 +121,7 @@ Written on the first `titan up` and meant to be **committed**:
 ```
 
 Every machine pulls exactly these digests. To move to newer images on purpose, delete
-`titan.lock` and run `titan up --rebuild`: Titan pins the newest images again.
+`titan.lock` and run `titan start --rebuild`: Titan pins the newest images again.
 
 ## Files Titan writes in a project
 
@@ -137,7 +137,7 @@ Every machine pulls exactly these digests. To move to newer images on purpose, d
 |---|---|
 | `TITAN_DISABLE=1` | Shims run the Mac's command instead of the VM's |
 | `TITAN_QUIET=1` | No "run `titan create`" tip in folders Titan doesn't manage yet |
-| `TITAN_NO_SHELL_HOOK=1` | `titan create`/`up` don't touch your shell files (or Claude Code's settings) |
+| `TITAN_NO_SHELL_HOOK=1` | `titan create`/`start` don't touch your shell files (or Claude Code's settings) |
 | `TITAN_NO_CLAUDE_HOOK=1` | Don't add Titan's hook to Claude Code's settings |
 | `TITAN_IDLE_STOP=4h` | Stop unused VMs after this long (`off` = never); default 2h |
 | `TITAN_HOME` | Put Titan's machine-wide data (registry, caches) under this folder |

@@ -54,7 +54,7 @@ shell **inside the VM** in every Titan project:
 
 | Folder you open in VS Code | New terminal |
 |---|---|
-| A Titan project (`devcontainer.json`, `titan.lock`, or one you ran `titan up` in) | `root@titan-shop-…:/workspaces/shop#`, inside its VM |
+| A Titan project (`devcontainer.json`, `titan.lock`, or one you ran `titan start` in) | `root@titan-shop-…:/workspaces/shop#`, inside its VM |
 | Any other folder | Your normal Mac shell |
 
 - It adds one terminal profile, "Titan", to VS Code's user settings and makes it the default.
@@ -93,7 +93,7 @@ For example, with Node:
 ```
 
 ```bash
-titan up --rebuild
+titan start --rebuild
 node --inspect=0.0.0.0:9229 server.js     # in the project (runs in the VM)
 ```
 

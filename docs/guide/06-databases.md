@@ -24,7 +24,7 @@ titan add postgres redis
 
 ```console
 Add this to .devcontainer/devcontainer.json
-(merge it into an existing "customizations.titan" block if there is one), then run `titan up`:
+(merge it into an existing "customizations.titan" block if there is one), then run `titan start`:
 
   "customizations": {
     "titan": { "services": ["postgres", "redis"] }
@@ -34,7 +34,7 @@ Add this to .devcontainer/devcontainer.json
 Then start everything:
 
 ```console
-$ titan up
+$ titan start
 ▸ Pulling postgres:16-bookworm
 ▸ Starting service postgres (postgres:16-bookworm)
 ▸ Pulling redis:7-bookworm
@@ -100,10 +100,10 @@ Database data lives on a **volume**, separate storage that outlives the VM:
 
 | Command | Your database data |
 |---|---|
-| `titan down` | kept |
-| `titan down --rm` | kept |
-| `titan up --rebuild` | kept |
-| `titan down --volumes` | **deleted** (this is how you reset the database) |
+| `titan stop` | kept |
+| `titan stop --rm` | kept |
+| `titan start --rebuild` | kept |
+| `titan stop --volumes` | **deleted** (this is how you reset the database) |
 
 ## Change the defaults
 
@@ -124,9 +124,9 @@ Use the longer form in `devcontainer.json` to change a version, password or data
 ```
 
 `DATABASE_URL` updates to match (`postgres://postgres:secret@postgres:5432/shop`). Run
-`titan up --rebuild` to apply the change. Your data is kept, but note that Postgres only uses
+`titan start --rebuild` to apply the change. Your data is kept, but note that Postgres only uses
 `POSTGRES_PASSWORD`/`POSTGRES_DB` when it **first** creates its data. To start fresh with
-the new values, run `titan down --volumes` first.
+the new values, run `titan stop --volumes` first.
 
 ## Any other service
 
@@ -147,12 +147,12 @@ Your app reaches it at `search:7700`.
 
 ## Remove a service
 
-Delete it from `devcontainer.json` and run `titan up`. Its VM is removed, but its data
+Delete it from `devcontainer.json` and run `titan start`. Its VM is removed, but its data
 volume is kept in case you add it back.
 
 ## If something goes wrong
 
-- **The app can't reach `postgres`:** run `titan up`. It refreshes how the app finds its
+- **The app can't reach `postgres`:** run `titan start`. It refreshes how the app finds its
   services (needed if a service restarted on its own).
 - **"isn't listening yet":** the first Postgres start initializes the database and can take
   a few seconds. Check its log with `titan logs postgres` (`-f` to follow it live).

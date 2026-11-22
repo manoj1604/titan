@@ -91,7 +91,7 @@ shims     node npm npx
 ## Step 6: Stop for the day
 
 ```bash
-titan down
+titan stop
 ```
 
 The VM stops and frees its memory. Next time you run any command in the project, it starts
@@ -106,6 +106,6 @@ hours.)
 | Made starter code | `npm create vite@latest .` |
 | Ran the app | `npm run dev` |
 | Checked on it | `titan status` |
-| Stopped it | `titan down` |
+| Stopped it | `titan stop` |
 
 Next: [Use Titan with an existing project →](04-existing-projects.md)

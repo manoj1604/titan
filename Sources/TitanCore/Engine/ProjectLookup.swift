@@ -46,7 +46,7 @@ public enum ProjectLookup {
         if matches.isEmpty {
             let known = projects.map(\.name).sorted()
             throw TitanError.message("No project called '\(name)'."
-                + (known.isEmpty ? " Titan knows a project once you've run `titan up` (or any command) in it."
+                + (known.isEmpty ? " Titan knows a project once you've run `titan start` (or any command) in it."
                                  : " Known projects: \(known.joined(separator: ", ")) (see `titan status --all`)."))
         }
         let list = matches.map { "  \($0.containerName)  \($0.root.path)" }.joined(separator: "\n")

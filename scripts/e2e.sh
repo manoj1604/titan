@@ -24,8 +24,8 @@ cd "$PROJECT"
 
 echo "== titan e2e ($("$TITAN" --version), $(container --version))"
 check "doctor passes"                    titan doctor
-check "up creates the VM"                titan up
-check "second up is a fast no-op"        bash -c "s=\$(date +%s); '$TITAN' -C '$PROJECT' up && [ \$((\$(date +%s)-s)) -le 2 ]"
+check "start creates the VM"             titan start
+check "second start is a fast no-op"     bash -c "s=\$(date +%s); '$TITAN' -C '$PROJECT' start && [ \$((\$(date +%s)-s)) -le 2 ]"
 check "titan.lock pins a digest"         grep -q '"digest" : "sha256:' titan.lock
 check "tests pass inside the VM"         titan run -- npm test
 check "runs on Linux"                    bash -c "'$TITAN' -C '$PROJECT' run -- uname -s | grep -qx Linux"
@@ -46,9 +46,9 @@ check "port $PORT is forwarded"          bash -c "curl -sf localhost:$PORT/healt
 check "API round-trip"                   bash -c "curl -sf -X POST localhost:$PORT/todos -H 'content-type: application/json' -d '{\"title\":\"e2e\"}' | grep -q '\"title\":\"e2e\"'"
 titan run -- sh -c 'pkill -f src/server.js' >/dev/null 2>&1
 
-check "down stops the VM"                bash -c "'$TITAN' -C '$PROJECT' down && '$TITAN' -C '$PROJECT' status | grep -q stopped"
-check "up restarts it"                   bash -c "'$TITAN' -C '$PROJECT' up && '$TITAN' -C '$PROJECT' run -- true"
-[ "${KEEP:-0}" = 1 ] || check "down --rm deletes the VM" titan down --rm
+check "stop stops the VM"                bash -c "'$TITAN' -C '$PROJECT' stop && '$TITAN' -C '$PROJECT' status | grep -q stopped"
+check "start restarts it"                bash -c "'$TITAN' -C '$PROJECT' start && '$TITAN' -C '$PROJECT' run -- true"
+[ "${KEEP:-0}" = 1 ] || check "stop --rm deletes the VM" titan stop --rm
 
 echo; [ $fail -eq 0 ] && green "All $pass checks passed" || red "$fail failed, $pass passed"
 exit $(( fail > 0 ))

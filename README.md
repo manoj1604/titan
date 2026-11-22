@@ -105,7 +105,7 @@ npm test          # runs in the VM; or: titan run -- npm test
 Commit `.devcontainer/devcontainer.json` and `titan.lock` so teammates get the same VM.
 
 Once a repo contains `devcontainer.json` or `titan.lock`, teammates just clone it, `cd`
-into it and run their usual commands. There's no `titan up` step for them.
+into it and run their usual commands. There's no `titan start` step for them.
 
 ## What you get
 
@@ -127,7 +127,7 @@ into it and run their usual commands. There's no `titan up` step for them.
 | Command | What it does |
 |---|---|
 | `titan create [node\|python\|go\|rust\|ruby\|java]` | Set up this folder: config, VM (and, the first time, your Mac) |
-| `titan up [--rebuild]` / `titan down [--rm]` | Start (or recreate) / stop (or delete) the project's VM |
+| `titan start [--rebuild]` / `titan stop [--rm]` | Start (or recreate) / stop (or delete) the project's VM |
 | `titan run -- <cmd>` / `titan shell` | Run a command or open a shell in the VM |
 | `titan add <service>` | Add Postgres, Redis or any image as a service |
 | `titan share [port]` | Public HTTPS link to the app |

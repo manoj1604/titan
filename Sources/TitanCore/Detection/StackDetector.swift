@@ -10,7 +10,7 @@ public struct DetectedStack: Equatable, Sendable {
     public var evidence: [String]
 }
 
-/// Infers a dev environment from the files already in a repo, so `titan up`
+/// Infers a dev environment from the files already in a repo, so `titan start`
 /// works in projects that have never heard of Titan.
 public enum StackDetector {
     /// Files that mark the root of a project in a language Titan knows.

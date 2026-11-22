@@ -1,7 +1,7 @@
 import Foundation
 
 /// Services (Postgres, Redis, …): one VM each, data on a named volume that survives
-/// `titan up --rebuild`, reachable from the app VM by service name.
+/// `titan start --rebuild`, reachable from the app VM by service name.
 ///
 /// Apple's container network has no name resolution between VMs and assigns a new IP on
 /// every start, so Titan rewrites the app VM's /etc/hosts with current IPs on each `up`.
@@ -59,7 +59,7 @@ extension Engine {
                 console.step("Starting service \(svc.name)")
                 try runtime.start(cname)
             case .running:
-                if drifted { console.warn("Service \(svc.name) config changed. Run `titan up --rebuild` to apply it.") }
+                if drifted { console.warn("Service \(svc.name) config changed. Run `titan start --rebuild` to apply it.") }
             }
         }
         if lockChanged, persist, let lock { try lock.save(project) }
@@ -192,7 +192,7 @@ extension Engine {
         case .choose: return 0
         }
         guard runtime.status(of: vm) != .missing else {
-            throw TitanError.message("That VM doesn't exist yet. Start the project with `titan up`.")
+            throw TitanError.message("That VM doesn't exist yet. Start the project with `titan start`.")
         }
         return try runtime.logs(of: vm, follow: follow, lines: lines, boot: boot || target == .appBoot)
     }

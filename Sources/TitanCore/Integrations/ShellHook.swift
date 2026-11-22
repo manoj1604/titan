@@ -21,7 +21,7 @@ public enum ShellHook {
 
     /// Files that mark an opted-in project (relative to its root).
     public static let optInMarkers = ["titan.lock", ".devcontainer/devcontainer.json", ".devcontainer.json"]
-    /// Manifests that earn the one-time "run titan up" hint.
+    /// Manifests that earn the one-time "run titan start" hint.
     static let hintManifests = ["package.json", "pyproject.toml", "requirements.txt", "go.mod", "Cargo.toml", "Gemfile", "pom.xml"]
 
     static let zsh = #"""

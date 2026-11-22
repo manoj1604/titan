@@ -20,7 +20,7 @@ struct Titan: ParsableCommand {
         version: TitanVersion.current,
         groupedSubcommands: [
             CommandGroup(name: "Start", subcommands: [Create.self]),
-            CommandGroup(name: "Work in a project", subcommands: [Up.self, Down.self, Run.self, Shell.self]),
+            CommandGroup(name: "Work in a project", subcommands: [Start.self, Stop.self, Run.self, Shell.self]),
             CommandGroup(name: "Services and sharing", subcommands: [Add.self, Share.self, Logs.self]),
             CommandGroup(name: "Check and clean up", subcommands: [Status.self, Doctor.self, GC.self]),
             CommandGroup(name: "Internal", subcommands: [Hook.self, Activate.self, Relay.self, AgentHook.self]),
@@ -111,7 +111,7 @@ struct Add: ParsableCommand {
     static let configuration = CommandConfiguration(
         abstract: "Add services (postgres, redis, or any image) to this project.",
         discussion: """
-        Each service runs in its own VM, reachable from the app by its name (e.g. `postgres`), with its data on a volume that survives `titan up --rebuild`. Presets set DATABASE_URL / REDIS_URL for the app.
+        Each service runs in its own VM, reachable from the app by its name (e.g. `postgres`), with its data on a volume that survives `titan start --rebuild`. Presets set DATABASE_URL / REDIS_URL for the app.
 
         Examples:
           titan add postgres redis
@@ -134,7 +134,7 @@ struct Add: ParsableCommand {
                 // Rewriting JSONC would drop comments and reorder keys, so show the edit instead.
                 let list = services.map { "\"\($0)\"" }.joined(separator: ", ")
                 c.info("Add this to \(existing.path)")
-                c.info("(merge it into an existing \"customizations.titan\" block if there is one), then run `titan up`:")
+                c.info("(merge it into an existing \"customizations.titan\" block if there is one), then run `titan start`:")
                 print("\n  \"customizations\": {\n    \"titan\": { \"services\": [\(list)] }\n  }\n")
                 return
             }
@@ -144,13 +144,13 @@ struct Add: ParsableCommand {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(text.utf8).write(to: url)
             c.success("Wrote \(url.path) with services: \(services.joined(separator: ", "))")
-            c.info("  Next: titan up")
+            c.info("  Next: titan start")
         }
     }
 }
 
-struct Up: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Create or start this project's VM.")
+struct Start: ParsableCommand {
+    static let configuration = CommandConfiguration(abstract: "Start this project's VM (creating it if needed).")
     @OptionGroup var global: GlobalOptions
     @Flag(help: "Recreate the VM from scratch.") var rebuild = false
 
@@ -270,7 +270,7 @@ extension Shell {
     }
 }
 
-struct Down: ParsableCommand {
+struct Stop: ParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Stop the project's VM and its services (--rm deletes them; data is kept).")
     @OptionGroup var global: GlobalOptions
     @Flag(name: .customLong("rm"), help: "Delete the VMs instead of just stopping them (service data is kept).") var remove = false
@@ -322,14 +322,14 @@ struct Status: ParsableCommand {
             if let wanted = VMUser.resolve(env.user) {
                 let active = engine.activeUser(env)
                 print("user      \(wanted.name)" + (active == nil && r.status != .missing
-                    ? c.paint("  (this VM predates user support and runs as root; `titan up --rebuild` switches)", "2") : ""))
+                    ? c.paint("  (this VM predates user support and runs as root; `titan start --rebuild` switches)", "2") : ""))
             } else {
                 print("user      root")
             }
             let ports = r.status == .missing ? env.ports.map(PortMapping.same) : engine.publishedPorts(env)
             if !ports.isEmpty { print("ports     \(ports.map(\.description).joined(separator: ", "))") }
             if r.status != .missing, engine.forwarderDirectory != nil, ports.contains(where: { $0.via == nil }) {
-                print("          " + c.paint("created before the port forwarder: apps on 127.0.0.1 aren't reachable; `titan up --rebuild` fixes it", "2"))
+                print("          " + c.paint("created before the port forwarder: apps on 127.0.0.1 aren't reachable; `titan start --rebuild` fixes it", "2"))
             }
             if !env.shims.isEmpty { print("shims     \(env.shims.joined(separator: " "))") }
             for svc in engine.serviceReports(env) {
@@ -347,7 +347,7 @@ struct Status: ParsableCommand {
         if let res = r.resources {
             print("resources \(res.cpus) CPUs, \(Resources.formatBytes(res.memoryBytes)) memory")
             if let planned = r.plannedMemory.flatMap(Resources.parseBytes), planned != res.memoryBytes {
-                print("          " + c.paint("new VMs get \(Resources.formatBytes(planned)); `titan up --rebuild` applies it", "2"))
+                print("          " + c.paint("new VMs get \(Resources.formatBytes(planned)); `titan start --rebuild` applies it", "2"))
             }
         } else if let planned = r.plannedMemory {
             print("resources \(planned) memory when created")
@@ -356,7 +356,7 @@ struct Status: ParsableCommand {
         for t in TunnelStore().list() where t.spec.projectRoot == r.project.root.path {
             print("tunnel    \(t.url ?? "starting…") → \(t.spec.guestPort)" + (t.spec.password != nil ? c.paint("  (password)", "2") : ""))
         }
-        if r.drifted { c.warn("Config changed since the VM was created. Run `titan up --rebuild`.") }
+        if r.drifted { c.warn("Config changed since the VM was created. Run `titan start --rebuild`.") }
     }
 }
 
@@ -779,7 +779,7 @@ struct Share: ParsableCommand {
     }
 }
 
-/// Starts the `--always` tunnels remembered for this project (after `titan up`).
+/// Starts the `--always` tunnels remembered for this project (after `titan start`).
 func startAlwaysOnTunnels(engine: Engine, env: ResolvedEnvironment, console c: Console) {
     let choices = DomainChoices.load(.standard).projects[engine.project.root.path] ?? [:]
     let store = TunnelStore()
@@ -819,7 +819,7 @@ struct GC: ParsableCommand {
         commandName: "gc",
         abstract: "Delete images that no Titan project or VM needs any more.",
         discussion: """
-        Keeps images used by any VM and images pinned or used by projects you've run `titan up` in. By default only images Titan pulled or built are removed; --all also removes other unused images. Unused shared toolchains are removed too. Asks before deleting.
+        Keeps images used by any VM and images pinned or used by projects you've run `titan start` in. By default only images Titan pulled or built are removed; --all also removes other unused images. Unused shared toolchains are removed too. Asks before deleting.
         """)
     @OptionGroup var global: GlobalOptions
     @Flag(help: "Also remove unused images Titan didn't create.") var all = false
@@ -843,7 +843,7 @@ struct GC: ParsableCommand {
                 print(c.paint("skip    \(names)  (not created by Titan; use --all)", "2"))
             }
             let known = Registry.load(TitanPaths.standard).liveProjects.count
-            print(c.paint("(Titan knows \(known) project(s): the ones you've run `titan up` in. Images other projects pin are re-pulled on their next `up`.)", "2"))
+            print(c.paint("(Titan knows \(known) project(s): the ones you've run `titan start` in. Images other projects pin are re-pulled on their next `up`.)", "2"))
             for v in plan.toolchainVolumes { print(c.paint("remove  ", "31") + "\(v)  " + c.paint("(toolchain no project uses)", "2")) }
             guard !remove.isEmpty || !plan.toolchainVolumes.isEmpty else { c.success("Nothing to remove."); return }
             let download = remove.reduce(0) { $0 + $1.sizeBytes }
@@ -898,14 +898,14 @@ struct Doctor: ParsableCommand {
               hint: "Install from https://github.com/apple/container/releases")
         if installed {
             check(engine.runtime.isSystemRunning(), "container system service running",
-                  hint: "titan up will start it, or run: container system start", warnOnly: true)
+                  hint: "titan start will start it, or run: container system start", warnOnly: true)
         }
 
         let r = engine.status()
         check(r.environment != nil, "project config: " + (r.environment?.origin ?? r.environmentError ?? "?"))
-        check(!r.drifted, "VM matches config", hint: "Run `titan up --rebuild`.", warnOnly: true)
+        check(!r.drifted, "VM matches config", hint: "Run `titan start --rebuild`.", warnOnly: true)
         check(r.lock?.digest != nil, "titan.lock pins an image digest",
-              hint: "Created on first `titan up`; commit it so teammates get identical images.", warnOnly: true)
+              hint: "Created on first `titan start`; commit it so teammates get identical images.", warnOnly: true)
         check(ProcessInfo.processInfo.environment["TITAN_HOOK"] != nil, "shell hook installed",
               hint: "Add to ~/.zshrc:  eval \"$(titan hook zsh)\"", warnOnly: true)
 
@@ -972,7 +972,7 @@ func stopFileRelay(_ project: Project) {
     if let pid = FileRelay.runningPid(project) { kill(pid, SIGTERM) }
 }
 
-/// The background file-change relay (started by `titan up`; see FileRelay).
+/// The background file-change relay (started by `titan start`; see FileRelay).
 struct Relay: ParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Relay Mac file changes into the VM (runs in the background).",
                                                     shouldDisplay: false)
