@@ -23,10 +23,10 @@ struct Titan: ParsableCommand {
             CommandGroup(name: "Work in a project", subcommands: [Start.self, Stop.self, Run.self, Shell.self]),
             CommandGroup(name: "Services and sharing", subcommands: [Add.self, Share.self, Logs.self]),
             CommandGroup(name: "Check and clean up", subcommands: [Status.self, Doctor.self, GC.self]),
-            CommandGroup(name: "Internal", subcommands: [Hook.self, Activate.self, Relay.self, AgentHook.self]),
+            CommandGroup(name: "Internal", subcommands: [Hook.self, Activate.self, Relay.self, AgentHook.self, RenamedUp.self, RenamedDown.self]),
         ])
 
-    /// Accept git-style global options before the subcommand (`titan -C dir up`).
+    /// Accept git-style global options before the subcommand (`titan -C dir start`).
     static func main() {
         // Line-buffer stdout so it interleaves correctly with progress on stderr, even when
         // piped (plans, checklists and links must appear in order, not at exit).
@@ -289,6 +289,25 @@ struct Stop: ParsableCommand {
     }
 }
 
+
+/// `up`/`down` were renamed to `start`/`stop` after 0.5.0. Hidden stubs so old habits, scripts
+/// and agent notes get a pointer instead of "Unexpected argument 'up'".
+struct RenamedUp: ParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "up", shouldDisplay: false)
+    @Argument(parsing: .allUnrecognized) var rest: [String] = []
+    func run() throws { throw ValidationError(renamedMessage("up", "start", rest)) }
+}
+
+struct RenamedDown: ParsableCommand {
+    static let configuration = CommandConfiguration(commandName: "down", shouldDisplay: false)
+    @Argument(parsing: .allUnrecognized) var rest: [String] = []
+    func run() throws { throw ValidationError(renamedMessage("down", "stop", rest)) }
+}
+
+func renamedMessage(_ old: String, _ new: String, _ rest: [String]) -> String {
+    let suggestion = (["titan", new] + rest).joined(separator: " ")
+    return "`titan \(old)` is now `titan \(new)`. Run: \(suggestion)"
+}
 
 struct Status: ParsableCommand {
     static let configuration = CommandConfiguration(
@@ -843,7 +862,7 @@ struct GC: ParsableCommand {
                 print(c.paint("skip    \(names)  (not created by Titan; use --all)", "2"))
             }
             let known = Registry.load(TitanPaths.standard).liveProjects.count
-            print(c.paint("(Titan knows \(known) project(s): the ones you've run `titan start` in. Images other projects pin are re-pulled on their next `up`.)", "2"))
+            print(c.paint("(Titan knows \(known) project(s): the ones you've run `titan start` in. Images other projects pin are re-pulled on their next `titan start`.)", "2"))
             for v in plan.toolchainVolumes { print(c.paint("remove  ", "31") + "\(v)  " + c.paint("(toolchain no project uses)", "2")) }
             guard !remove.isEmpty || !plan.toolchainVolumes.isEmpty else { c.success("Nothing to remove."); return }
             let download = remove.reduce(0) { $0 + $1.sizeBytes }

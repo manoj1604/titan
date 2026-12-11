@@ -25,4 +25,4 @@ Some behaviour is intended, but worth knowing about:
 - **Ports are published on `127.0.0.1` only.** `titan share` deliberately makes one port
   public through a Cloudflare quick tunnel, until you stop it.
 - **The shell hook only routes folders with committed Titan config** (devcontainer.json,
-  titan.lock) or ones you've run `titan up` in.
+  titan.lock) or ones you've run `titan start` in.
