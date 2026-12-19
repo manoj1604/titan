@@ -35,7 +35,7 @@ Check that it worked:
 
 ```console
 $ titan --version
-0.5.0
+0.6.0
 ```
 
 > You do **not** need Xcode. Titan is a ready-made program, and all project tools (Node,
