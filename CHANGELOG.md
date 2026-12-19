@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- The zsh hint for a project without a VM no longer runs `titan create`. It was printed
+  with `print -P`, and in a shell with `prompt_subst` on (set by many prompt themes and by
+  `wisp shell-init`) that runs the command in backquotes: cd into a Go or Node project
+  created a VM. The hint is plain text now.
+
 ### Changed
 - `titan up` is now `titan start` (`--rebuild` recreates the VM) and `titan down` is now
   `titan stop` (`--rm`, `--volumes`). The old names are removed; typing them prints the new

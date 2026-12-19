@@ -62,7 +62,9 @@ public enum ShellHook {
         for m in package.json pyproject.toml requirements.txt go.mod Cargo.toml Gemfile pom.xml; do
           if [[ -f "$PWD/$m" ]]; then
             _titan_hinted[$PWD]=1
-            print -P "%F{8}titan: run \`titan create\` to work on ${PWD:t} in its own VM%f" >&2
+            # (Plain text, not print -P: with prompt_subst on, as many prompt
+            # themes set it, print -P would run the backquoted titan create.)
+            print -r -- $'\e[90m'"titan: run \`titan create\` to work on ${PWD:t} in its own VM"$'\e[39m' >&2
             break
           fi
         done

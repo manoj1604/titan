@@ -93,6 +93,16 @@ import Testing
         #expect(!out.contains("PATH=\(s.root.path)/plain/.titan/bin"))
     }
 
+    @Test func hintRunsNothingWithPromptSubst() throws {
+        // Prompt themes turn on prompt_subst; the hint names `titan create`
+        // in backquotes and must print it, not run it.
+        let s = try Sandbox()
+        try s.file("plain/package.json")
+        let out = try s.run("zsh", "setopt prompt_subst; tcd plain")
+        #expect(out.contains("titan: run `titan create` to work on plain"))
+        #expect(s.calls.isEmpty)
+    }
+
     @Test(arguments: ["zsh", "bash"])
     func failedActivationLeavesCommandsOnTheMac(shell: String) throws {
         let s = try Sandbox(failActivate: true)
